@@ -62,6 +62,10 @@ Funciona con fuentes de **imagen** y **texto** (GDI+ y FreeType). En otras fuent
 
 Igual que la [plantilla oficial de plugins de OBS](https://github.com/obsproject/obs-plugintemplate): `cmake --preset windows-x64` y `cmake --build build_x64 --config RelWithDebInfo`. Las pruebas del trazador no necesitan OBS: `tests/test_contours.c` se compila solo con `src/contours.c`.
 
+## macOS y Linux
+
+El plugin se compila en CI para macOS y Ubuntu con cada cambio. Además, su efecto de GPU (`data/effects/light-trace.effect`) se revisó sin abrir OBS con la misma traducción a GLSL que hace OBS en macOS y Linux, compilando el resultado con glslang (el compilador de referencia de OpenGL), y con el compilador de Direct3D: compila en los dos. La revisión encontró dos cosas que OpenGL no acepta (`[unroll]` y una conversión `(float)i`), que impedían cargar el efecto en macOS y Linux; ya están corregidas en el código y salen en la próxima versión. Falta probarlo en una Mac o en Linux de verdad; si algo se ve distinto ahí, abre un issue.
+
 ## Transparencia y uso de IA
 
 Siguiendo las [directrices de recursos de OBS](https://obsproject.com/forum/resources/) y la [política de IA de OBS Studio](https://github.com/obsproject/obs-studio/blob/master/CONTRIBUTING.md#aimachine-learning-policy):
@@ -80,6 +84,10 @@ Core, trail, glow and electric jitter, with configurable direction, start point 
 **Download:** [latest release](https://github.com/hjmeneses/light-trace/releases/latest) (built for OBS 33). Windows: with OBS closed, extract the zip into `C:\ProgramData\obs-studio\plugins`. Ubuntu: `sudo apt install ./light-trace-<version>-x86_64-linux-gnu.deb`. macOS: install the `.pkg`. Then add **Filters → + → Light Trace** to an image or text source.
 
 A pixel shader can't follow an outline in order, so the filter does that part on the CPU: whenever the source changes it renders it once, reads it back, traces the closed outlines with marching squares and keeps each one as an ordered line with its position along the path. Each frame draws every outline as a thin ribbon (the core) into a texture, blurs it for the glow and adds both over the source. It works on image and text sources (GDI+ and FreeType); other sources pass through unchanged.
+
+### macOS and Linux
+
+The plugin is built in CI for macOS and Ubuntu on every change. Its GPU effect (`data/effects/light-trace.effect`) was also checked without opening OBS, using the same GLSL translation OBS performs on macOS and Linux and compiling the result with glslang (the OpenGL reference compiler), as well as with the Direct3D compiler: it compiles on both. The check found two things OpenGL rejects (`[unroll]` and a `(float)i` cast) that kept the effect from loading on macOS and Linux; they are fixed in the code and ship in the next release. It still needs a try on a real Mac or Linux machine; if something looks different there, please open an issue.
 
 ### Development Transparency & AI Disclosure
 
