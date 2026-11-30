@@ -64,7 +64,7 @@ Igual que la [plantilla oficial de plugins de OBS](https://github.com/obsproject
 
 ## macOS y Linux
 
-El plugin se compila en CI para macOS y Ubuntu con cada cambio. Además, su efecto de GPU (`data/effects/light-trace.effect`) se revisó sin abrir OBS con la misma traducción a GLSL que hace OBS en macOS y Linux, compilando el resultado con glslang (el compilador de referencia de OpenGL), y con el compilador de Direct3D: compila en los dos. La revisión encontró dos cosas que OpenGL no acepta (`[unroll]` y una conversión `(float)i`), que impedían cargar el efecto en macOS y Linux; ya están corregidas en el código y salen en la próxima versión. Falta probarlo en una Mac o en Linux de verdad; si algo se ve distinto ahí, abre un issue.
+El plugin se compila en CI para macOS y Ubuntu con cada cambio. Además, su efecto de GPU (`data/effects/light-trace.effect`) se revisó sin abrir OBS con la misma traducción a GLSL que hace OBS en macOS y Linux, compilando el resultado con glslang (el compilador de referencia de OpenGL), y con el compilador de Direct3D: compila en los dos. La revisión encontró dos cosas que OpenGL no acepta (`[unroll]` y una conversión `(float)i`), que impedían cargar el efecto en macOS y Linux; están corregidas desde la versión 0.1.1. Falta probarlo en una Mac o en Linux de verdad; si algo se ve distinto ahí, abre un issue.
 
 ## Transparencia y uso de IA
 
@@ -87,7 +87,7 @@ A pixel shader can't follow an outline in order, so the filter does that part on
 
 ### macOS and Linux
 
-The plugin is built in CI for macOS and Ubuntu on every change. Its GPU effect (`data/effects/light-trace.effect`) was also checked without opening OBS, using the same GLSL translation OBS performs on macOS and Linux and compiling the result with glslang (the OpenGL reference compiler), as well as with the Direct3D compiler: it compiles on both. The check found two things OpenGL rejects (`[unroll]` and a `(float)i` cast) that kept the effect from loading on macOS and Linux; they are fixed in the code and ship in the next release. It still needs a try on a real Mac or Linux machine; if something looks different there, please open an issue.
+The plugin is built in CI for macOS and Ubuntu on every change. Its GPU effect (`data/effects/light-trace.effect`) was also checked without opening OBS, using the same GLSL translation OBS performs on macOS and Linux and compiling the result with glslang (the OpenGL reference compiler), as well as with the Direct3D compiler: it compiles on both. The check found two things OpenGL rejects (`[unroll]` and a `(float)i` cast) that kept the effect from loading on macOS and Linux; they are fixed as of version 0.1.1. It still needs a try on a real Mac or Linux machine; if something looks different there, please open an issue.
 
 ### Development Transparency & AI Disclosure
 
