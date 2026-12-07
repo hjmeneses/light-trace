@@ -79,19 +79,69 @@ Siguiendo las [directrices de recursos de OBS](https://obsproject.com/forum/reso
 
 ## English
 
-An OBS Studio filter that traces the outlines of an image or text source and runs a line of light along each one, like After Effects' Vegas: every letter gets its own light, and so do the holes in letters such as A, R or O.
+A filter for **OBS Studio** that traces the outlines of an image or a text and runs a line of light along each one, like the Vegas effect in After Effects: every letter has its own light, and so do the holes (the one in A, R or O).
 
-Core, trail, glow and electric jitter, with configurable direction, start point and holes. It can be driven from [Shader Dock](https://github.com/hjmeneses/shader-dock) (native) or [obs-shader-dock](https://github.com/hjmeneses/obs-shader-dock) (browser): play, progress 0–100 %, loop, duration.
+![Light Trace on the text STREAMING: with the source visible, with the source dimmed and in electric mode](images/light-trace.png)
 
-**Download:** [latest release](https://github.com/hjmeneses/light-trace/releases/latest) (built for OBS 33). Windows: with OBS closed, extract the zip into `C:\ProgramData\obs-studio\plugins`. Ubuntu: `sudo apt install ./light-trace-<version>-x86_64-linux-gnu.deb`. macOS: install the `.pkg`. Then add **Filters → + → Light Trace** to an image or text source.
+<sub>Captures of the filter in OBS on a text source: the light halfway through with the source visible, with the source dimmed, and with electric jitter.</sub>
 
-A pixel shader can't follow an outline in order, so the filter does that part on the CPU: whenever the source changes it renders it once, reads it back, traces the closed outlines with marching squares and keeps each one as an ordered line with its position along the path. Each frame draws every outline as a thin ribbon (the core) into a texture, blurs it for the glow and adds both over the source. It works on image and text sources (GDI+ and FreeType); other sources pass through unchanged.
+### Download and install
+
+Download the latest [release](https://github.com/hjmeneses/light-trace/releases/latest) (built for OBS 33):
+
+- **Windows:** with OBS closed, unzip the `.zip` into `C:\ProgramData\obs-studio\plugins`.
+- **Ubuntu:** `sudo apt install ./light-trace-<version>-x86_64-linux-gnu.deb`.
+- **macOS:** install the `.pkg`.
+
+Then, on an image or text source: **Filters → + → Light Trace** (in Spanish, **Trazo de luz**).
+
+To fire it with ▶ and move the progress without opening the properties, use the [Shader Dock](https://github.com/hjmeneses/shader-dock) (native) or [obs-shader-dock](https://github.com/hjmeneses/obs-shader-dock) (browser) dock.
+
+> Just want something quick without installing a plugin? [obs-modern-tv](https://github.com/hjmeneses/obs-modern-tv) has `en/light-trace.shader` for obs-shaderfilter. This plugin is the full version: it follows each outline in order, letter by letter and with its holes, instead of sweeping the image.
+
+### How it works
+
+A shader cannot walk an outline in order: each pixel is computed on its own, without knowing which outline it belongs to or where along its path it is. This filter does that part on the CPU:
+
+1. When the source changes (another text, font, file or size), it renders it once into a texture and copies it to memory.
+2. It traces the closed outlines with *marching squares*: each letter, each hole, each speck.
+3. It keeps each outline as an ordered line, with the position of every point along its path.
+4. Every frame it draws each outline as a thin ribbon (the core) into a texture, blurs it for the glow and adds it over the source. It is cheap: nothing is traced again.
+
+It works with **image** and **text** sources (GDI+ and FreeType). On other sources it passes the image through unchanged, because tracing a video every frame would be much heavier.
+
+### Properties
+
+| Group | Property | What it does |
+|---|---|---|
+| Animation | Loop / Duration of one lap | The light keeps going around; one lap lasts the time set |
+| Animation | Progress | Without loop: from 0 % (it has not started) to 100 % (it has gone over everything), to animate it from outside or from the dock |
+| Animation | Delay between outlines | Each letter starts a little after the previous one, from left to right |
+| Animation | Direction | Clockwise or counterclockwise |
+| Animation | Holes | Opposite to the outside (follows the ink edge), in the same direction, or no light |
+| Animation | Start point | Where the light starts on each outline; 0 is its highest point |
+| Light | Trail length | What fraction of the outline stays lit behind the head |
+| Light | Already traced outline | Faint glow the light leaves as it passes |
+| Light | Core width, core colour | The bright line |
+| Light | Glow size, strength and colour | The halo around it |
+| Light | Expand canvas for the glow | Grows the source a few px on each side so the halo is not cut off |
+| Electric jitter | Flicker | The energy drops out and comes back in stretches |
+| Electric jitter | Core shake, jitter speed | The core trembles sideways |
+| Outlines | Outline from | Transparency (alpha) or brightness, for logos on black |
+| Outlines | Outline threshold | Where it is cut: lower fattens the outline, higher thins it |
+| Outlines | Minimum outline length | Ignores specks and anti-aliasing noise |
+| Outlines | Show traced outlines | Test: each outline in its own colour, from dark to light in the direction of travel |
+| Outlines | Trace again | In case the source changed and the filter did not notice |
+
+### Build
+
+Like the official [OBS plugin template](https://github.com/obsproject/obs-plugintemplate): `cmake --preset windows-x64` and `cmake --build build_x64 --config RelWithDebInfo`. The tracer tests do not need OBS: `tests/test_contours.c` builds with `src/contours.c` alone.
 
 ### macOS and Linux
 
-The plugin is built in CI for macOS and Ubuntu on every change. Its GPU effect (`data/effects/light-trace.effect`) was also checked without opening OBS, using the same GLSL translation OBS performs on macOS and Linux and compiling the result with glslang (the OpenGL reference compiler), as well as with the Direct3D compiler: it compiles on both. The check found two things OpenGL rejects (`[unroll]` and a `(float)i` cast) that kept the effect from loading on macOS and Linux; they are fixed as of version 0.1.1. It was also tried in real OBS 33. The effect loads without errors on OpenGL and Direct3D on Windows, and on OpenGL with Mesa on Ubuntu 26.04 (WSL). On that Ubuntu the plugin was installed from the release `.deb`, OBS loaded it, and the screenshots show the light running along a text outline. It still needs a try on a Mac; if something looks different there, please open an issue.
+The plugin is built in CI for macOS and Ubuntu on every change. Its GPU effect (`data/effects/light-trace.effect`) was also checked without opening OBS, using the same GLSL translation OBS performs on macOS and Linux and compiling the result with glslang (the OpenGL reference compiler), as well as with the Direct3D compiler: it compiles on both. The check found two things OpenGL rejects (`[unroll]` and a `(float)i` cast) that kept the effect from loading on macOS and Linux; they are fixed as of version 0.1.1. It was also tried in real OBS 33. The effect loads without errors on OpenGL and Direct3D on Windows, and on OpenGL with Mesa on Ubuntu 26.04 (WSL). On that Ubuntu the plugin was installed from the release `.deb`, OBS loaded it, and in the captures the light runs along the outline of a text. It still needs a try on a Mac; if something looks different there, please open an issue.
 
-On Linux, the `.deb` installs to `/usr`, where the OBS from the Ubuntu PPA (`ppa:obsproject/obs-studio`) looks for plugins. The OBS `.deb` published on GitHub installs to `/usr/local` and doesn't look in `/usr`. With that OBS, link `/usr/lib/x86_64-linux-gnu/obs-plugins/light-trace.so` into `/usr/local/lib/x86_64-linux-gnu/obs-plugins/` and `/usr/share/obs/obs-plugins/light-trace` into `/usr/local/share/obs/obs-plugins/`.
+On Linux, the `.deb` installs to `/usr`, where the OBS from the Ubuntu PPA (`ppa:obsproject/obs-studio`) looks for plugins. The OBS `.deb` published on GitHub installs to `/usr/local` and does not look in `/usr`. With that OBS, link `/usr/lib/x86_64-linux-gnu/obs-plugins/light-trace.so` into `/usr/local/lib/x86_64-linux-gnu/obs-plugins/` and `/usr/share/obs/obs-plugins/light-trace` into `/usr/local/share/obs/obs-plugins/`.
 
 ### Development Transparency & AI Disclosure
 
