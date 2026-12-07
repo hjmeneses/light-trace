@@ -20,9 +20,9 @@ Descarga el último [release](https://github.com/hjmeneses/light-trace/releases/
 
 Luego, en una fuente de imagen o texto: **Filtros → + → Light Trace** (en español, **Trazo de luz**).
 
-Para dispararlo con ▶ y mover el progreso sin abrir las propiedades, usa el dock [Shader Dock](https://github.com/hjmeneses/shader-dock) (nativo) o [obs-shader-dock](https://github.com/hjmeneses/obs-shader-dock) (de navegador).
+Para dispararlo con ▶ y mover el progreso sin abrir las propiedades, usa el dock [Shader Dock](https://github.com/hjmeneses/shader-dock) (nativo) o [Schnusky Shader Dock](https://github.com/hjmeneses/schnusky-shader-dock) (de navegador).
 
-> ¿Solo quieres algo rápido sin instalar un plugin? [obs-modern-tv](https://github.com/hjmeneses/obs-modern-tv) tiene `trazo-de-luz.shader` para obs-shaderfilter. Este plugin es la versión completa: sigue cada contorno en orden, letra por letra y con sus huecos, en lugar de barrer la imagen.
+> ¿Solo quieres algo rápido sin instalar un plugin? [Schnusky Modern TV](https://github.com/hjmeneses/schnusky-modern-tv) tiene `trazo-de-luz.shader` para obs-shaderfilter. Este plugin es la versión completa: sigue cada contorno en orden, letra por letra y con sus huecos, en lugar de barrer la imagen.
 
 ## Cómo funciona
 
@@ -95,9 +95,9 @@ Download the latest [release](https://github.com/hjmeneses/light-trace/releases/
 
 Then, on an image or text source: **Filters → + → Light Trace** (in Spanish, **Trazo de luz**).
 
-To fire it with ▶ and move the progress without opening the properties, use the [Shader Dock](https://github.com/hjmeneses/shader-dock) (native) or [obs-shader-dock](https://github.com/hjmeneses/obs-shader-dock) (browser) dock.
+To fire it with ▶ and move the progress without opening the properties, use the [Shader Dock](https://github.com/hjmeneses/shader-dock) (native) or [Schnusky Shader Dock](https://github.com/hjmeneses/schnusky-shader-dock) (browser) dock.
 
-> Just want something quick without installing a plugin? [obs-modern-tv](https://github.com/hjmeneses/obs-modern-tv) has `en/light-trace.shader` for obs-shaderfilter. This plugin is the full version: it follows each outline in order, letter by letter and with its holes, instead of sweeping the image.
+> Just want something quick without installing a plugin? [Schnusky Modern TV](https://github.com/hjmeneses/schnusky-modern-tv) has `en/light-trace.shader` for obs-shaderfilter. This plugin is the full version: it follows each outline in order, letter by letter and with its holes, instead of sweeping the image.
 
 ### How it works
 
