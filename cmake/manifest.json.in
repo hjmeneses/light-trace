@@ -1,0 +1,16 @@
+{
+  "display_name": "Light Trace",
+  "id": "com.github.hjmeneses.light-trace",
+  "version": "@PLUGIN_VERSION@",
+  "authors": ["hjmeneses"],
+  "name": "light-trace",
+  "description": "OBS filter that runs a glowing light along the outlines of an image or text source",
+  "os_arch": "windows-x64, macos, ubuntu-x86_64",
+  "urls": {
+    "repository": "https://github.com/hjmeneses/light-trace",
+    "website": "https://github.com/hjmeneses/light-trace",
+    "support": "https://github.com/hjmeneses/light-trace/issues"
+  },
+  "has_banner": false,
+  "has_icon": false
+}
