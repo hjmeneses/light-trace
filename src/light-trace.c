@@ -42,6 +42,7 @@ with this program. If not, see <https://www.gnu.org/licenses/>
 #include <math.h>
 #include <string.h>
 
+#include "canvas-color.h"
 #include "contours.h"
 
 #define S_CONTOUR_FROM "contour_from"
@@ -118,6 +119,7 @@ struct light_trace {
 	gs_texrender_t *capture;
 	gs_stagesurf_t *stage;
 	gs_texrender_t *core_tex, *blur_a, *blur_b;
+	gs_texrender_t *out; // solo con lienzo de 10 bits (canvas-color.h)
 	uint32_t traced_w, traced_h;
 
 	struct lt_contours contours;
@@ -273,6 +275,7 @@ static void lt_destroy(void *data)
 	gs_texrender_destroy(lt->core_tex);
 	gs_texrender_destroy(lt->blur_a);
 	gs_texrender_destroy(lt->blur_b);
+	gs_texrender_destroy(lt->out);
 	gs_stagesurface_destroy(lt->stage);
 	gs_vertexbuffer_destroy(lt->lines);
 	gs_vertexbuffer_destroy(lt->ribbons);
@@ -646,6 +649,8 @@ static void lt_render(void *data, gs_effect_t *unused)
 		}
 	}
 
+	const bool converted = canvas_begin(&lt->out, cw, ch);
+
 	// La fuente tal cual (si ya se dibujó para trazar, OBS reutiliza esa textura)
 	gs_matrix_push();
 	gs_matrix_translate3f((float)pad, (float)pad, 0.0f);
@@ -677,6 +682,9 @@ static void lt_render(void *data, gs_effect_t *unused)
 		draw_lines(lt);
 		gs_matrix_pop();
 	}
+
+	if (converted)
+		canvas_end(lt->out);
 }
 
 /* ------------------------------------------------------------------ propiedades */

@@ -40,6 +40,8 @@ Sin prueba en ejecución: solo compila en el CI. Revisar a mano en una Mac cuand
 
 **Shaders revisados:** `data/effects/light-trace.effect`
 
+**A mano:** si tocas el código que dibuja, míralo con Configuración → Avanzado → Formato de color en P010, con espacio de color Rec. 709 y con Rec. 2100 (PQ): los colores deben coincidir con NV12 (`canvas-color.h`). Lo semitransparente se ve un poco distinto, porque ahí OBS mezcla en luz lineal, pero igual en los dos.
+
 ---
 
 ## English
@@ -77,3 +79,5 @@ No runtime test: it only builds in CI. Check by hand on a Mac when UI or graphic
 - filter `light_trace_filter`
 
 **Shaders checked:** `data/effects/light-trace.effect`
+
+**By hand:** if you touch the drawing code, look at it with Settings → Advanced → Color format on P010, with color space Rec. 709 and with Rec. 2100 (PQ): the colors must match NV12 (`canvas-color.h`). Half-transparent parts look a little different, because OBS blends them in linear light there, but the same in both.
