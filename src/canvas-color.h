@@ -30,7 +30,8 @@ static inline bool canvas_begin(gs_texrender_t **tex, uint32_t w, uint32_t h)
 	return true;
 }
 
-static inline void canvas_end(gs_texrender_t *tex)
+// dest: con qué se multiplica lo que ya hay en el lienzo (GS_BLEND_ONE = sumar, para la luz)
+static inline void canvas_end_blend(gs_texrender_t *tex, enum gs_blend_type dest)
 {
 	gs_blend_state_pop();
 	gs_texrender_end(tex);
@@ -42,9 +43,14 @@ static inline void canvas_end(gs_texrender_t *tex)
 	gs_effect_set_texture_srgb(gs_effect_get_param_by_name(def, "image"), t);
 	gs_blend_state_push();
 	gs_reset_blend_state();
-	gs_blend_function(GS_BLEND_ONE, GS_BLEND_INVSRCALPHA);
+	gs_blend_function_separate(GS_BLEND_ONE, dest, GS_BLEND_ONE, GS_BLEND_INVSRCALPHA);
 	while (gs_effect_loop(def, "Draw"))
 		gs_draw_sprite(t, 0, 0, 0);
 	gs_blend_state_pop();
 	gs_enable_framebuffer_srgb(previous);
+}
+
+static inline void canvas_end(gs_texrender_t *tex)
+{
+	canvas_end_blend(tex, GS_BLEND_INVSRCALPHA);
 }

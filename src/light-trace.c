@@ -649,14 +649,24 @@ static void lt_render(void *data, gs_effect_t *unused)
 		}
 	}
 
-	const bool converted = canvas_begin(&lt->out, cw, ch);
+	// En un lienzo de 10 bits o HDR cada parte pasa por su cuenta a luz lineal (canvas-color.h) y la luz se
+	// suma ya en el lienzo: junta con la fuente en una sola textura, el resplandor se volvía una sombra
+	bool converted = canvas_begin(&lt->out, cw, ch);
 
-	// La fuente tal cual (si ya se dibujó para trazar, OBS reutiliza esa textura)
+	// La fuente tal cual (si ya se dibujó para trazar, OBS reutiliza esa textura). Esa textura ya trae el
+	// color multiplicado por su alfa: mezclarla con GS_BLEND_SRCALPHA oscurecía lo semitransparente. Se mezcla
+	// en luz lineal (OBS_SOURCE_SRGB), como hacen las fuentes de imagen y texto de OBS, para que se vea igual
+	// que sin el filtro
 	gs_matrix_push();
 	gs_matrix_translate3f((float)pad, (float)pad, 0.0f);
-	if (obs_source_process_filter_begin(lt->context, GS_RGBA, OBS_ALLOW_DIRECT_RENDERING))
+	gs_blend_state_push();
+	gs_blend_function(GS_BLEND_ONE, GS_BLEND_INVSRCALPHA);
+	if (obs_source_process_filter_begin(lt->context, GS_RGBA, OBS_NO_DIRECT_RENDERING))
 		obs_source_process_filter_end(lt->context, obs_get_base_effect(OBS_EFFECT_DEFAULT), w, h);
+	gs_blend_state_pop();
 	gs_matrix_pop();
+	if (converted)
+		canvas_end(lt->out);
 
 	if (core) {
 		gs_effect_t *e = lt->effect;
@@ -668,23 +678,38 @@ static void lt_render(void *data, gs_effect_t *unused)
 		gs_effect_set_vec4(gs_effect_get_param_by_name(e, "glow_color"), &lt->glow_color);
 		set_float(e, "glow_gain", gain);
 
+		converted = canvas_begin(&lt->out, cw, ch);
 		gs_blend_state_push();
 		gs_enable_blending(true);
 		gs_blend_function_separate(GS_BLEND_ONE, GS_BLEND_ONE, GS_BLEND_ONE, GS_BLEND_INVSRCALPHA);
 		while (gs_effect_loop(e, "Composite"))
 			gs_draw_sprite(core, 0, cw, ch);
 		gs_blend_state_pop();
+		if (converted)
+			canvas_end_blend(lt->out, GS_BLEND_ONE);
 	}
 
 	if (lt->show_contours && lt->lines) {
+		converted = canvas_begin(&lt->out, cw, ch);
 		gs_matrix_push();
 		gs_matrix_translate3f((float)pad, (float)pad, 0.0f);
 		draw_lines(lt);
 		gs_matrix_pop();
+		if (converted)
+			canvas_end(lt->out);
 	}
+}
 
-	if (converted)
-		canvas_end(lt->out);
+// Sin esto, en un lienzo HDR OBS pasaría todo el filtro por una sola textura antes de llevarlo al lienzo
+static enum gs_color_space lt_get_color_space(void *data, size_t count, const enum gs_color_space *preferred)
+{
+	struct light_trace *lt = data;
+	obs_source_t *target = obs_filter_get_target(lt->context);
+	if (!lt->supported || !target || !lt->effect)
+		return target ? obs_source_get_color_space(target, count, preferred) : GS_CS_SRGB;
+	if (count && (preferred[0] == GS_CS_SRGB_16F || preferred[0] == GS_CS_709_EXTENDED))
+		return preferred[0];
+	return GS_CS_SRGB;
 }
 
 /* ------------------------------------------------------------------ propiedades */
@@ -815,7 +840,7 @@ static void lt_defaults(obs_data_t *settings)
 struct obs_source_info light_trace_filter = {
 	.id = "light_trace_filter",
 	.type = OBS_SOURCE_TYPE_FILTER,
-	.output_flags = OBS_SOURCE_VIDEO,
+	.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_SRGB,
 	.get_name = lt_get_name,
 	.create = lt_create,
 	.destroy = lt_destroy,
@@ -826,6 +851,7 @@ struct obs_source_info light_trace_filter = {
 	.get_height = lt_get_height,
 	.video_tick = lt_tick,
 	.video_render = lt_render,
+	.video_get_color_space = lt_get_color_space,
 	.filter_add = lt_filter_add,
 	.filter_remove = lt_filter_remove,
 };

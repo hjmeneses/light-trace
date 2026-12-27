@@ -135,7 +135,10 @@ float4 PSComposite(SpriteData v_in) : TARGET
 	float3 core = image.Sample(linear_clamp, v_in.uv).rgb;
 	float g = glow.Sample(linear_clamp, v_in.uv).a;
 	float3 c = core + glow_color.rgb * g * glow_gain;
-	return float4(c, saturate(max(c.r, max(c.g, c.b))));
+	// El alfa va en luz lineal: si otro filtro u otra escena guarda esto en una textura, OBS lo mezcla así
+	// después, y con el alfa sin convertir el resplandor oscurecía lo de atrás
+	float a = saturate(max(c.r, max(c.g, c.b)));
+	return float4(c, pow(a, 2.2));
 }
 
 technique Ribbon
